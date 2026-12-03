@@ -55,8 +55,11 @@ $pub = $src['public/venta.php'];
 // Pantalla e impresión son bloques distintos: el cliente se guarda el PDF, así
 // que el descuento tiene que constar en los dos.
 chk('en pantalla y en impresión',
-    substr_count($pub, 'Descuento (<?= (float)$desc_int_act'), 2);
-chk('con el porcentaje y el monto', str_contains($pub, "monto_desc"), true);
+    substr_count($pub, '✨ Descuento<?= $di_fecha'), 2);
+// El monto sí, el porcentaje no (CEO, 3-dic-2026): el renglón dice cuánto se
+// descontó. Antes decía "✨ Descuento (10%)". tools/test_descuento_sin_pct.php
+chk('con el monto en las dos', substr_count($pub, "fmt_v((float)\$desc_int_act['monto_desc'])"), 2);
+chk('sin el porcentaje', str_contains($pub, "\$desc_int_act['pct']"), false);
 // La FECHA en que el cliente aceptó, para que el asesor sepa de cuándo viene
 // ese precio. La activación no la guarda: se toma de aceptada_at, con el
 // created_at de la venta como respaldo (nacen en la misma transacción).
@@ -68,7 +71,7 @@ chk('sale de aceptada_at, no de la activación',
 // Antes del total, no después: un descuento listado debajo del total no explica
 // nada.
 chk('antes de la línea del Total',
-    (bool)preg_match('/desc_int_act\[.pct.\][\s\S]{0,600}?tot-row final/u', $pub), true);
+    (bool)preg_match('/desc_int_act\[.monto_desc.\][\s\S]{0,600}?tot-row final/u', $pub), true);
 
 echo "\n3) LA VISTA PÚBLICA NO HABLA EN INTERNO\n";
 // "Descuento Inteligente" es el nombre del motor, no algo que el cliente tenga

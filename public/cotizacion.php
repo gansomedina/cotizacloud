@@ -1087,9 +1087,12 @@ body{font-family:'Plus Jakarta Sans',-apple-system,sans-serif;background:var(--b
   <div class="slbl" id="resumenlbl-screen">Resumen</div>
   <div class="tots" id="totalsScreen">
     <div class="tr"><span class="tl"><?= $subtotal_extras > 0 ? 'Subtotal artículos' : 'Subtotal' ?></span><span class="tv" id="tSub"><?= fmt_pub($subtotal) ?></span></div>
+    <?php // El renglón del descuento dice cuánto se descuenta, NO el porcentaje
+          // (CEO, 3-dic-2026). Lo mismo en el JS de calc() y en el modal de
+          // aceptar, que reescriben este texto. tools/test_descuento_sin_pct.php ?>
     <?php if ($desc_auto_amt > 0): ?>
     <div class="tr td" id="tAR">
-      <span class="tl" id="tAL">Descuento especial<?= $adc_pct > 0 ? ' (' . number_format($adc_pct,0) . '%)' : '' ?></span>
+      <span class="tl" id="tAL">Descuento especial</span>
       <span class="tv" id="tAV">-<?= fmt_pub($desc_auto_amt) ?></span>
     </div>
     <?php else: ?>
@@ -1124,7 +1127,7 @@ body{font-family:'Plus Jakarta Sans',-apple-system,sans-serif;background:var(--b
         && in_array($cot['estado'], ['aceptada','convertida']);
     if ($di_res_activo || $di_res_util): ?>
     <div class="tr td">
-      <span class="tl">Descuento especial (<?= rtrim(rtrim(number_format((float)$di_act['pct'], 1), '0'), '.') ?>%)</span>
+      <span class="tl">Descuento especial</span>
       <span class="tv">-<?= fmt_pub((float)$di_act['monto_desc']) ?></span>
     </div>
     <div class="tr tf">
@@ -1695,7 +1698,7 @@ function calc(){
     if (adcOn) {
         aa = r2(tot * AUTO.pct / 100); tot -= aa;
         ar.style.display = '';
-        document.getElementById('tAL').textContent = 'Descuento especial ('+AUTO.pct+'%)';
+        document.getElementById('tAL').textContent = 'Descuento especial'; // sin el % (CEO, 3-dic)
         document.getElementById('tAV').textContent = '-'+fmt(aa);
     } else ar.style.display = 'none';
 
@@ -1722,7 +1725,7 @@ function openM(id){
         if (DI.active) {
             // Descuento del sistema activo — resumen con los números frozen del banner
             h  = '<div class="sr"><span>Precio</span><span>'+fmt(DI.antes)+'</span></div>';
-            h += '<div class="sr" style="color:var(--amb)"><span>Descuento especial ('+DI.pct+'%)</span><span>-'+fmt(DI.desc)+'</span></div>';
+            h += '<div class="sr" style="color:var(--amb)"><span>Descuento especial</span><span>-'+fmt(DI.desc)+'</span></div>';
             if (DI.extras > 0) {
                 h += '<div class="sr"><span>Subtotal con descuento</span><span>'+fmt(DI.ahora)+'</span></div>';
                 h += '<div class="sr"><span>Extras</span><span>+'+fmt(DI.extras)+'</span></div>';

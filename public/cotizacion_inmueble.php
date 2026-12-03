@@ -320,7 +320,7 @@ if ($encabezado_raw !== ''):
   <div class="tr"><span class="tl">Precio</span><span class="tv" id="tSub"><?= fmt_pub($subtotal) ?></span></div>
   <?php if ($desc_auto_amt > 0): ?>
   <div class="tr td" id="tAR">
-    <span class="tl" id="tAL">Descuento<?= $adc_pct > 0 ? ' (' . number_format($adc_pct,0) . '%)' : '' ?></span>
+    <span class="tl" id="tAL">Descuento</span><?php // sin el % (CEO, 3-dic-2026) ?>
     <span class="tv" id="tAV">-<?= fmt_pub($desc_auto_amt) ?></span>
   </div>
   <?php else: ?>
