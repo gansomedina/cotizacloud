@@ -5658,16 +5658,11 @@ Dos puntos no los contestó; se aplicaron como recomendé, y se le avisó:
 
 ## Sesión 3 diciembre 2026 — El renglón del descuento ya no muestra el porcentaje
 
-**En `main` (`1b5b3af`). Falta verificar el despliegue** con este bloque
-(comillas simples y sin `!`; ver el error del 26-nov):
-```bash
-cd /var/www/cotizacloud
-grep -c 'id="tAL">Descuento especial</span>' public/cotizacion.php
-grep -c 'Descuento especial (' public/cotizacion.php
-grep -c 'lbl">Descuento</span>' public/venta.php
-grep -c 'Descuento<?= $di_fecha' public/venta.php
-```
-Debe dar 1, 0, 2 y 2. Con el código anterior da 0, 3, 0 y 0.
+**Desplegado y verificado en el servidor el 3-dic** (`1b5b3af`). `grep` de
+`id="tAL">Descuento especial</span>` y de `Descuento especial (` en
+`public/cotizacion.php`, y de `lbl">Descuento</span>` y
+`Descuento<?= $di_fecha` en `public/venta.php`: 1, 0, 2 y 2. Con el código
+anterior daba 0, 3, 0 y 0.
 
 ### Regla del CEO (3-dic-2026)
 En la liga de la cotización y en la de la venta, **el renglón del descuento
