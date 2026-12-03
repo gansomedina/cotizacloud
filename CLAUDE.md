@@ -5655,3 +5655,78 @@ Dos puntos no los contestó; se aplicaron como recomendé, y se le avisó:
 3. **Borrar una cotización** (`cotizaciones/eliminar.php`) sigue borrando los
    gastos y los recibos cancelados de su venta. Con eso se puede repetir un
    folio de recibo: `abono.php:51` numera a partir del último.
+
+## Sesión 3 diciembre 2026 — El renglón del descuento ya no muestra el porcentaje
+
+**En `main` (`1b5b3af`). Falta verificar el despliegue** con este bloque
+(comillas simples y sin `!`; ver el error del 26-nov):
+```bash
+cd /var/www/cotizacloud
+grep -c 'id="tAL">Descuento especial</span>' public/cotizacion.php
+grep -c 'Descuento especial (' public/cotizacion.php
+grep -c 'lbl">Descuento</span>' public/venta.php
+grep -c 'Descuento<?= $di_fecha' public/venta.php
+```
+Debe dar 1, 0, 2 y 2. Con el código anterior da 0, 3, 0 y 0.
+
+### Regla del CEO (3-dic-2026)
+En la liga de la cotización y en la de la venta, **el renglón del descuento
+dice cuánto se descuenta, no el porcentaje.** Lo pidió así: *"ya lo habíamos
+hablado y no sé por qué sigue saliendo"*.
+
+### Por qué seguía saliendo (verificado en el historial)
+- **29-mar (`80170b9`):** se quitó el "-6%" de la **caja del cronómetro**
+  ("¡Oportunidad Única!"). Fue lo único que se quitó. El renglón del Resumen
+  traía el % desde el primer commit (10-mar) y nunca se tocó.
+- **16-jul (`b105838`):** el renglón del DI en la cotización se renombró a
+  "Descuento especial (X%)", con el %.
+- **En la cotización el texto se escribe en tres lugares:** el PHP, el
+  `calc()` del JS (lo reescribe al cargar cuando el cronómetro está vigente, y
+  con el %) y el modal de aceptar con DI. Quitarlo solo del PHP no habría
+  bastado.
+- En esta conversación (desde el 9-nov) no había una petición anterior. Si se
+  habló en otra sesión, no quedó ni en el código ni en este archivo.
+
+### Lo que cambió (sin migración)
+- `public/cotizacion.php`: Resumen del cronómetro y del DI ("Descuento
+  especial"), `calc()` y el modal de aceptar con DI. El modal sin DI ya decía
+  "Descuento especial" sin %.
+- `public/cotizacion_inmueble.php`: Resumen ("Descuento").
+- `public/venta.php`: "Descuento" y "✨ Descuento", en pantalla y en la
+  impresión.
+- **La cuenta no cambió**: el % se sigue usando para calcular el monto.
+
+### Lo que NO cambió, a propósito
+- **Cupón**: sigue "Cupón PROMO10 (10%)" en la cotización y "Cupón (PROMO10)
+  10.00%" en la venta en pantalla (en la impresión de la venta nunca llevó %).
+  **Pendiente de decidir** con el CEO.
+- **IVA (16%)**: es un impuesto, no un descuento.
+- **Pantallas del asesor**: el editor de la venta ("Descuento especial
+  (10%)"), el historial y el correo interno del DI. Ahí el % sí le sirve.
+- La caja "¡Oportunidad Única!" y el banner del DI ya no traían % (precio
+  antes, ahora y cuánto ahorra).
+
+### Pruebas
+- **`tools/test_descuento_sin_pct.php`**: 17 comprobaciones, sin base de datos.
+  - Revisa cada línea de las tres páginas: si un renglón con "Descuento" trae
+    el % o el dato del que sale, falla.
+  - Contra el código anterior fallan 10 de 17.
+  - Se metieron 9 errores a propósito (uno por cada lugar, más borrar el
+    renglón entero y quitarle de más el % al IVA) y los detectó todos.
+- **`tools/test_di_en_venta.php`**: tenía como contrato el formato con % en la
+  venta. Ahora exige el monto en pantalla y en impresión, y sin el porcentaje.
+- **Chromium con las páginas reales**, antes y después. Casos: cronómetro
+  vigente, DI activo, DI aceptado, descuento especial aceptado, cupón tecleado,
+  inmuebles, y la venta con descuento, con DI y con cupón.
+  - El % desaparece de los renglones de descuento, también del modal de
+    aceptar.
+  - Montos, totales, cupón e IVA quedan igual.
+  - Los errores de JavaScript son los mismos antes y después: los de abrir
+    archivos locales (fetch y sendBeacon) y el de `initAuto()` del 9-nov.
+- El resto de `tools/` pasa. `test_radar_fix` necesita el `config.php` del
+  servidor.
+
+### Visto y NO tocado
+- En la liga de la venta, el renglón del DI dice "aceptado 03 **Dec** 2026":
+  `date('d M Y')` saca el mes en inglés (`$di_fecha`, `public/venta.php`).
+  Es el mismo problema que `RitmoCot::fecha_corta()` resolvió en otra pantalla.
