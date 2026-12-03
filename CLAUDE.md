@@ -5692,9 +5692,8 @@ hablado y no sé por qué sigue saliendo"*.
 - **La cuenta no cambió**: el % se sigue usando para calcular el monto.
 
 ### Lo que NO cambió, a propósito
-- **Cupón**: sigue "Cupón PROMO10 (10%)" en la cotización y "Cupón (PROMO10)
-  10.00%" en la venta en pantalla (en la impresión de la venta nunca llevó %).
-  **Pendiente de decidir** con el CEO.
+- ~~**Cupón**: pendiente de decidir.~~ El CEO dijo que sí el mismo día y se
+  quitó: ver "El cupón también", más abajo.
 - **IVA (16%)**: es un impuesto, no un descuento.
 - **Pantallas del asesor**: el editor de la venta ("Descuento especial
   (10%)"), el historial y el correo interno del DI. Ahí el % sí le sirve.
@@ -5725,3 +5724,51 @@ hablado y no sé por qué sigue saliendo"*.
 - En la liga de la venta, el renglón del DI dice "aceptado 03 **Dec** 2026":
   `date('d M Y')` saca el mes en inglés (`$di_fecha`, `public/venta.php`).
   Es el mismo problema que `RitmoCot::fecha_corta()` resolvió en otra pantalla.
+
+### El cupón también (CEO, 3-dic: "si dale")
+**En `main` (`bd6c3de`). Falta verificar el despliegue:**
+```bash
+cd /var/www/cotizacloud
+grep -c "textContent = 'Cupón '+applied.code;" public/cotizacion.php
+grep -c 'fmt(c.monto_fijo ? c.monto_fijo : ca)' public/cotizacion.php
+grep -c 'cupon_pct' public/cotizacion.php
+grep -c 'cupon_pct' public/venta.php
+```
+Debe dar 1, 1, 2 y 1. Con el código anterior da 0, 0, 3 y 2.
+
+**Lo que cambió (sin migración):**
+- `public/cotizacion.php`:
+  - el renglón del cupón en el Resumen dice "Cupón PROMO10", sin el (10%), en
+    el PHP y en `calc()`. El modal de aceptar ya no lo traía;
+  - el recuadro del cupón aplicado mostraba "-10%" junto a "Quitar". **No lo
+    mencioné cuando pregunté**; ahora muestra lo que se descuenta
+    ("-$1,000.00"), como ya lo hacía el cupón de monto fijo.
+- `public/venta.php`: "Cupón (PROMO10)" en pantalla, igual que la impresión,
+  que nunca llevó %.
+- La de inmuebles ya no traía %.
+- **La cuenta no cambia**: el % del cupón se sigue usando para calcular y se
+  sigue mandando al aceptar (`cupon_pct: applied?.pct ?? 0`).
+- La descripción del cupón la escribe la empresa y sale tal cual: si dice
+  "10% de descuento", el cliente lo lee.
+
+**Pruebas:**
+- `tools/test_descuento_sin_pct.php` cubre ahora el cupón: 28
+  comprobaciones. Contra el código anterior fallan 6. Se metieron 7 errores
+  más a propósito (uno por lugar, más quitarle el % al aceptar y ponérselo a
+  la impresión de la venta) y, con los 9 de antes, detectó los 16.
+- Chromium, antes y después: cupón de % y de monto fijo tecleados (recuadro,
+  Resumen y modal), cotización aceptada con cupón, y la venta en pantalla e
+  impresión. El % desaparece; montos y totales quedan igual; el de monto fijo
+  no cambia; los errores de JavaScript son los mismos antes y después.
+- Con "-$1,234,567.89" y una descripción larga, el recuadro cabe a 320 px sin
+  scroll horizontal.
+- El resto de `tools/` pasa (`test_radar_fix` necesita el `config.php` del
+  servidor).
+
+**Visto y NO tocado (preexistente, igual antes y después):** al teclear un
+cupón, el renglón del **IVA del Resumen no se actualiza**: `calc()` reescribe
+el cupón, el descuento y el total, pero el IVA no tiene `id` y se queda con
+el del servidor. Con PROMO10 sobre $10,000 + IVA el Resumen dice Subtotal
+$10,000 − Cupón $1,000 + IVA **$1,600** = Total $10,440, que no cuadra (el
+IVA correcto es $1,440). El Total y el modal de aceptar sí dicen $10,440 con
+IVA de $1,440.
