@@ -1087,9 +1087,10 @@ body{font-family:'Plus Jakarta Sans',-apple-system,sans-serif;background:var(--b
   <div class="slbl" id="resumenlbl-screen">Resumen</div>
   <div class="tots" id="totalsScreen">
     <div class="tr"><span class="tl"><?= $subtotal_extras > 0 ? 'Subtotal artículos' : 'Subtotal' ?></span><span class="tv" id="tSub"><?= fmt_pub($subtotal) ?></span></div>
-    <?php // El renglón del descuento dice cuánto se descuenta, NO el porcentaje
-          // (CEO, 3-dic-2026). Lo mismo en el JS de calc() y en el modal de
-          // aceptar, que reescriben este texto. tools/test_descuento_sin_pct.php ?>
+    <?php // Los renglones del descuento y del cupón dicen cuánto se descuenta,
+          // NO el porcentaje (CEO, 3-dic-2026). Lo mismo en el JS de calc(), en
+          // el modal de aceptar y en el recuadro del cupón aplicado, que
+          // reescriben estos textos. tools/test_descuento_sin_pct.php ?>
     <?php if ($desc_auto_amt > 0): ?>
     <div class="tr td" id="tAR">
       <span class="tl" id="tAL">Descuento especial</span>
@@ -1100,7 +1101,7 @@ body{font-family:'Plus Jakarta Sans',-apple-system,sans-serif;background:var(--b
     <?php endif; ?>
     <?php if ($cupon_monto_guardado > 0): ?>
     <div class="tr td" id="tCR">
-      <span class="tl" id="tCL">Cupón <?= e($cot['cupon_codigo'] ?? '') ?><?= ($cot['cupon_pct'] ?? 0) > 0 ? ' (' . (float)$cot['cupon_pct'] . '%)' : '' ?></span>
+      <span class="tl" id="tCL">Cupón <?= e($cot['cupon_codigo'] ?? '') ?></span>
       <span class="tv" id="tCV">-<?= fmt_pub($cupon_monto_guardado) ?></span>
     </div>
     <?php else: ?>
@@ -1663,8 +1664,10 @@ function applyC(){
     document.getElementById('coupFld').style.display = 'none';
     document.getElementById('cCode').textContent = c.code;
     document.getElementById('cDesc').textContent = c.desc;
-    document.getElementById('cPct').textContent  = c.monto_fijo ? '-' + fmt(c.monto_fijo) : '-' + c.pct + '%';
-    calc();
+    const {ca} = calc();
+    // Cuánto se le descuenta, no el porcentaje (CEO, 3-dic-2026). El de monto
+    // fijo ya mostraba su monto, igual que antes.
+    document.getElementById('cPct').textContent  = '-' + fmt(c.monto_fijo ? c.monto_fijo : ca);
 }
 function rmC(){
     applied = null;
@@ -1689,7 +1692,7 @@ function calc(){
     if (applied) {
         ca = r2(applied.monto_fijo ? Math.min(applied.monto_fijo, SUB) : SUB * applied.pct / 100); tot -= ca;
         cr.style.display = '';
-        document.getElementById('tCL').textContent = 'Cupón '+applied.code+(applied.monto_fijo ? '' : ' ('+applied.pct+'%)');
+        document.getElementById('tCL').textContent = 'Cupón '+applied.code; // sin el % (CEO, 3-dic)
         document.getElementById('tCV').textContent = '-'+fmt(ca);
     } else cr.style.display = 'none';
 

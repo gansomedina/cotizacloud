@@ -489,11 +489,12 @@ body{font-family:var(--body);background:var(--bg);color:var(--text);-webkit-font
     if ($subtotal_v <= 0) $subtotal_v = array_sum(array_column($lineas,'subtotal'));
     ?>
     <div class="tot-row"><span class="tot-lbl">Subtotal</span><span class="tot-val"><?= fmt_v($subtotal_v) ?></span></div>
+    <?php // Los renglones del cupón y del descuento dicen el monto, NO el
+          // porcentaje (CEO, 3-dic-2026), en pantalla y en la impresión.
+          // tools/test_descuento_sin_pct.php ?>
     <?php if ((float)($venta['cupon_amt'] ?? 0) > 0): ?>
-    <div class="tot-row disc"><span class="tot-lbl">Cupón <?= $venta['cupon_codigo'] ? '('.e($venta['cupon_codigo']).')' : '' ?> <?= $venta['cupon_pct'] > 0 ? $venta['cupon_pct'].'%' : '' ?></span><span class="tot-val">-<?= fmt_v($venta['cupon_amt']) ?></span></div>
+    <div class="tot-row disc"><span class="tot-lbl">Cupón<?= $venta['cupon_codigo'] ? ' ('.e($venta['cupon_codigo']).')' : '' ?></span><span class="tot-val">-<?= fmt_v($venta['cupon_amt']) ?></span></div>
     <?php endif; ?>
-    <?php // Los renglones de descuento dicen el monto, NO el porcentaje (CEO,
-          // 3-dic-2026), en pantalla y en la impresión. tools/test_descuento_sin_pct.php ?>
     <?php if ((float)($venta['descuento_auto_amt'] ?? 0) > 0): ?>
     <div class="tot-row disc"><span class="tot-lbl">Descuento</span><span class="tot-val">-<?= fmt_v((float)$venta['descuento_auto_amt']) ?></span></div>
     <?php endif; ?>
